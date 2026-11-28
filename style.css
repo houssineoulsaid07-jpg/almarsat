@@ -293,3 +293,33 @@ nav.tabs button[data-go="4"]{order:5}
 .rdfl p{max-width:30ch; font-size:1rem; margin:0}
 .bannote{margin:10px 0 0; padding:8px 10px; border-radius:10px; background:rgba(245,166,35,.15); border:1px solid #f5a623; color:var(--ink); font-weight:700; font-size:.95rem}
 .sf .chip.on{background:var(--primary); color:var(--on-primary); border-color:var(--primary); font-weight:800}
+
+/* ---- Design polish: one radius scale + roomier padding ---- */
+:root{--r-lg:22px; --r-md:14px; --r-pill:999px}
+.card{border-radius:var(--r-lg); padding:22px 20px}
+.rest{border-radius:var(--r-lg); padding:28px 22px 24px; gap:16px}
+.rest h2{margin-bottom:2px}
+.rest p{line-height:1.7}
+.danger,.sfover{border-radius:var(--r-lg)}
+.upd{border-radius:var(--r-md)}
+.btn,.btn.ghost,.btn.bad,.nvbtn{border-radius:var(--r-md)}
+.btn{padding:11px 20px; min-height:46px}
+.field input,.field select,.field textarea,.sftxt,.sfadd input{border-radius:var(--r-md)}
+.field input,.field select,.field textarea{padding:12px 14px}
+.msg,.stat,.entries li,.viz,.bannote,.nvlive,.sfbox{border-radius:var(--r-md)}
+.entries li{padding:12px 14px}
+.sfbox{border-radius:var(--r-lg); padding:20px}
+.entries .del{border-radius:12px}
+.chip{border-radius:var(--r-pill); padding:9px 16px}
+/* "Show penalties and exemptions" row: a real rounded tap target, inset from the edges */
+.rest details.more{border-top:0; padding-top:0}
+.rest details.more summary{padding:0 16px; min-height:52px; border-radius:var(--r-md); background:color-mix(in srgb,var(--primary) 12%,transparent); border:1px solid color-mix(in srgb,var(--primary) 35%,transparent)}
+.rest details.more[open] summary{border-bottom-left-radius:var(--r-md); border-bottom-right-radius:var(--r-md)}
+.rest details.more > :not(summary){padding-inline:6px}
+/* status chip under the card text: breathing room, soft corners instead of a cramped pill */
+.rest .tag{align-self:flex-start; padding:9px 16px; border-radius:var(--r-md); line-height:1.55; font-size:.82rem}
+.rest > p:last-child{margin-top:2px}
+.tag{padding:4px 12px}
+/* Refresh row */
+#bRefresh{min-width:104px}
+.rest .tag{display:block; text-wrap:pretty; text-align:start}

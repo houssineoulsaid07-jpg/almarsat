@@ -1,6 +1,12 @@
 (function(){
 'use strict';
 
+/* Anti-clickjacking: a <meta> CSP cannot set frame-ancestors and GitHub Pages cannot send headers, so refuse to run inside someone else's frame */
+if(window.top!==window.self){
+  try{document.documentElement.innerHTML='';document.documentElement.style.display='none'}catch(e){}
+  throw new Error('framed');
+}
+
 /* Local error log: the last 20 errors stay in this phone only; nothing is sent anywhere */
 var ERRK='marsat.err';
 function errRead(){try{var a=JSON.parse(localStorage.getItem(ERRK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}

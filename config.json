@@ -55,11 +55,11 @@
       ],
       "expected_end": "2026-12-19",
       "end_confirmed": false,
-      "chip_ar": "الاستئناف مؤجل إلى 19 ديسمبر 2026 — الجدول لاحقًا",
-      "chip_fr": "Reprise repoussée au 19 déc. 2026 — calendrier à venir",
-      "chip_en": "Resumption postponed to 19 Dec 2026 — calendar to follow",
-      "chip_es": "Reanudación aplazada al 19 dic. 2026 — calendario pendiente",
-      "chip_pt": "Retoma adiada para 19 dez. 2026 — calendário a seguir",
+      "chip_ar": "الاستئناف مؤجل إلى 19 ديسمبر 2026 — الجدول لاحقًا",
+      "chip_fr": "Reprise repoussée au 19 déc. 2026 — calendrier à venir",
+      "chip_en": "Resumption postponed to 19 Dec 2026 — calendar to follow",
+      "chip_es": "Reanudación aplazada al 19 dic. 2026 — calendario pendiente",
+      "chip_pt": "Retoma adiada para 19 dez. 2026 — calendário a seguir",
       "chip_zh": "推迟至2026年12月19日恢复，时间表另行通知"
     }
   ],
