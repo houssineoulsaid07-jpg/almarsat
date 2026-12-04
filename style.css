@@ -323,3 +323,9 @@ nav.tabs button[data-go="4"]{order:5}
 /* Refresh row */
 #bRefresh{min-width:104px}
 .rest .tag{display:block; text-wrap:pretty; text-align:start}
+
+/* update38: channel 16 box + equipment list */
+.ch16{border:2px solid var(--primary);border-radius:var(--r-md);padding:14px 16px;margin:0 0 14px;background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.ch16 b{display:block;font-size:1.08rem;margin-bottom:6px}
+.ch16 p{margin:0;line-height:1.7}
+.eq{margin:8px 0 0;padding-inline-start:20px;line-height:1.7}
