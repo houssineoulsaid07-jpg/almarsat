@@ -377,3 +377,10 @@ nav.tabs button{font-size:.72rem}
 .szr.ok,.szr.bad{padding:12px 14px}
 .szr.ok{background:color-mix(in srgb,#2ea66a 18%,transparent);border:1px solid #2ea66a}
 .szr.bad{background:color-mix(in srgb,#ff6b57 18%,transparent);border:1px solid #ff6b57}
+
+/* update43: light visual lift (gradient bg, 3D SOS, clearer active tab) */
+body{background:linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--primary) 9%,var(--bg)) 100%) fixed var(--bg)}
+.sfsos,.hsos{background:linear-gradient(#e3222f,#ac101c); box-shadow:0 4px 0 #7c0a13,0 8px 16px rgba(193,18,31,.4); transition:transform .08s,box-shadow .08s}
+.sfsos:active,.hsos:active{transform:translateY(3px); box-shadow:0 1px 0 #7c0a13,0 3px 8px rgba(193,18,31,.4); filter:none}
+nav.tabs button[aria-current="page"]{background:color-mix(in srgb,var(--primary) 22%,transparent); box-shadow:inset 0 0 0 1.5px var(--primary)}
+body.low .sfsos,body.low .hsos{box-shadow:none}
