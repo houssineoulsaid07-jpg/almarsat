@@ -554,6 +554,7 @@ function navHtml(t){
    '<button type="button" class="nvbtn catch" id="nvSaveC">'+t.nvCatch+'</button>'+
    '<button type="button" class="nvbtn home" id="nvSaveH">'+t.nvHome+'</button>'+
    '<p class="nvmsg" id="nvMsg" role="status" aria-live="polite"></p>'+
+   '<p class="nvalarm" id="nvAlarm" role="alert" hidden></p>'+
    '<div class="nvlive" id="nvLive"></div>'+
    '<div class="nvdrift"><label class="nvchk"><input type="checkbox" id="nvDriftOn"><span>'+t.nvDrift+'</span></label>'+
    '<p class="note">'+t.nvDriftInfo+'</p><div class="chips" id="nvR">'+[50,100,200,500].map(function(r){return '<button type="button" class="chip" data-r="'+r+'">'+r+' '+t.nvM+'</button>'}).join('')+'</div></div>'+
@@ -636,10 +637,11 @@ function onNavPos(p){
     var d=distKm(c.latitude,c.longitude,pt.lat,pt.lng)*1000;
     if(d<=Math.max(25,c.accuracy||0)){if(!NV.arrived){NV.arrived=true;chime(3);try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}}}
     else if(d>Math.max(60,(c.accuracy||0)*2))NV.arrived=false;
-    if(S.driftOn&&d>S.driftR&&Date.now()-NV.lastAlarm>20000){
-      NV.lastAlarm=Date.now();chime(3);try{if(navigator.vibrate)navigator.vibrate([600,200,600,200,600])}catch(e){}
-      var m=$('nvMsg');if(m)m.textContent='⚠ '+L().nvDriftAl+' '+sep(d)+' '+L().nvM;
-    }
+    var al=$('nvAlarm');
+    if(S.driftOn&&d>S.driftR){
+      if(al){al.hidden=false;al.textContent='⚠ '+L().nvDriftAl+' '+sep(d)+' '+L().nvM}
+      if(Date.now()-NV.lastAlarm>20000){NV.lastAlarm=Date.now();chime(3);try{if(navigator.vibrate)navigator.vibrate([600,200,600,200,600])}catch(e){}}
+    }else if(al){al.hidden=true;al.textContent=''}
   }
   paintNav();
   var ul=$('nvList');if(ul&&(!NV._lt||Date.now()-NV._lt>5000)){NV._lt=Date.now();if(S.tab===4)renderNavList()}
@@ -648,7 +650,7 @@ function startNav(){
   var t=L();
   if(!navigator.geolocation){$('nvMsg').textContent=t.nvErr;return}
   if(NV.watch!=null)navigator.geolocation.clearWatch(NV.watch);
-  NV.watch=navigator.geolocation.watchPosition(onNavPos,function(){var m=$('nvMsg');if(m)m.textContent=L().nvErr},{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
+  NV.watch=navigator.geolocation.watchPosition(onNavPos,function(){var m=$('nvMsg');if(m&&(!NV.pos||Date.now()-NV.pos.ts>15000))m.textContent=L().nvErr},{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
   NV.on=true;NV.arrived=false;
   var go=function(){if(NV.orient)return;NV.orient=true;window.addEventListener('deviceorientationabsolute',onNavOrient,true);window.addEventListener('deviceorientation',onNavOrient,true)};
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
