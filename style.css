@@ -388,3 +388,6 @@ body.low .sfsos,body.low .hsos{box-shadow:none}
 /* update44: persistent drift alarm banner */
 .nvalarm{margin:10px 0;padding:14px 16px;border-radius:var(--r-md);background:#c1121f;color:#fff;font-weight:800;font-size:1.1rem;line-height:1.6;text-align:center;border:2px solid #fff}
 .nvalarm[hidden]{display:none}
+
+/* update45 */
+.rdlaw{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);line-height:1.7;font-size:.9rem}
