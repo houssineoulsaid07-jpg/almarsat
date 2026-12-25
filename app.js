@@ -167,14 +167,14 @@ var S={pts:[],navId:null,driftOn:false,driftR:100,sun:false,sound:true,hideLoc:f
        safe:{nums:[],due:0},smsLang:'ar',status:'',statusKind:'',busy:false,heading:null,compass:false,msg:{}};
 try{
   var sv=JSON.parse(localStorage.getItem(KEY)||'{}');
-  if(typeof sv.lang==='string'&&T[sv.lang])S.lang=sv.lang;
-  if(typeof sv.smsLang==='string'&&T[sv.smsLang])S.smsLang=sv.smsLang;
+  if(typeof sv.lang==='string'&&own(T,sv.lang))S.lang=sv.lang;
+  if(typeof sv.smsLang==='string'&&own(T,sv.smsLang))S.smsLang=sv.smsLang;
   if(typeof sv.city==='number'&&CITIES[sv.city])S.city=sv.city;
   if(sv.mode==='gps'&&sv.gps)S.mode='gps';
-  if(sv.gps&&typeof sv.gps.lat==='number')S.gps=sv.gps;
+  if(sv.gps&&typeof sv.gps==='object'&&typeof sv.gps.lat==='number'&&typeof sv.gps.lng==='number'&&isFinite(sv.gps.lat)&&isFinite(sv.gps.lng)&&Math.abs(sv.gps.lat)<=90&&Math.abs(sv.gps.lng)<=180)S.gps={lat:sv.gps.lat,lng:sv.gps.lng};
   if(typeof sv.sound==='boolean')S.sound=sv.sound;S.low=!!sv.low;S.alert=!!sv.alert;S.hideLoc=!!sv.hideLoc; S.lowHintOff=!!sv.lowHintOff;
   if(Array.isArray(sv.log))S.log=sv.log.filter(function(e){return e&&typeof e==='object'&&typeof e.species==='string'&&typeof e.date==='string'});
-  if(sv.sea&&typeof sv.sea.t==='number')S.sea=sv.sea;
+  if(sv.sea&&typeof sv.sea==='object'&&['t','lat','lng','wind','windDir','wave','waveDir'].every(function(k){return typeof sv.sea[k]==='number'&&isFinite(sv.sea[k])})&&(sv.sea.period===null||(typeof sv.sea.period==='number'&&isFinite(sv.sea.period))))S.sea={t:sv.sea.t,lat:sv.sea.lat,lng:sv.sea.lng,wind:sv.sea.wind,windDir:sv.sea.windDir,wave:sv.sea.wave,waveDir:sv.sea.waveDir,period:sv.sea.period,fallback:!!sv.sea.fallback};
   if(Array.isArray(sv.pts))S.pts=sv.pts.filter(function(p){return p&&typeof p.lat==='number'&&typeof p.lng==='number'&&isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&typeof p.name==='string'}).slice(0,60);
   if(typeof sv.navId==='number'&&S.pts.some(function(p){return p.id===sv.navId}))S.navId=sv.navId;
   if(sv.safe&&typeof sv.safe==='object'){if(Array.isArray(sv.safe.nums))S.safe.nums=sv.safe.nums.filter(function(n){return typeof n==='string'&&/^\+?\d{7,15}$/.test(n)}).slice(0,3);if(typeof sv.safe.due==='number'&&isFinite(sv.safe.due))S.safe.due=sv.safe.due}
@@ -185,6 +185,7 @@ function save(){
 }
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function L(){return T[S.lang]}
 function cfgPick(p,k){var o={};['ar','fr','en','es','pt','zh'].forEach(function(l){o[l]=p[k+'_'+l]||''});return o}
 function cfgList(p,k){var o={};['ar','fr','en','es','pt','zh'].forEach(function(l){o[l]=Array.isArray(p[k+'_'+l])?p[k+'_'+l]:null});return o}
@@ -732,7 +733,7 @@ function renderLog(){
     };
   });
   var mk=todayStr().slice(0,7), month=S.log.filter(function(e){return monthKey(e.date)===mk});
-  var tot=month.reduce(function(a,e){return a+(e.kg||0)},0), by={};
+  var tot=month.reduce(function(a,e){return a+(e.kg||0)},0), by=Object.create(null);
   month.forEach(function(e){by[e.species]=(by[e.species]||0)+(e.kg||1)});
   var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]})[0];
   $('logSummary').innerHTML='<h2>'+t.total+'</h2><div class="grid3"><div class="stat"><b>'+(Math.round(tot*10)/10)+'</b><small>'+t.kg+'</small></div><div class="stat"><b>'+month.length+'</b><small>'+t.trips+'</small></div><div class="stat"><b style="font-size:1rem;direction:inherit">'+(top?esc(top):'-')+'</b><small>'+t.top+'</small></div></div>';
@@ -795,7 +796,7 @@ function updateSim(){
     if(e.lat!=null&&distKm(e.lat,e.lng,c.lat,c.lng)>40)return false;
     return true});
   if(match.length<2)return;
-  var by={};match.forEach(function(e){by[e.species]=(by[e.species]||0)+1});
+  var by=Object.create(null);match.forEach(function(e){by[e.species]=(by[e.species]||0)+1});
   var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]})[0], t=L();
   $('simH').textContent=t.simT; $('simP').textContent=t.simTxt(match.length,top); $('simN').textContent=t.simNote;
   card.hidden=false;
@@ -966,7 +967,7 @@ function sfPaint(){
   var c=$('sfClr');if(c)c.onclick=function(){S.safe.due=0;save();sfPaint();sfCheck()};
   Array.prototype.forEach.call(ul.querySelectorAll('[data-d]'),function(b){b.onclick=function(){S.safe.nums.splice(+b.getAttribute('data-d'),1);save();sfPaint()}});
 }
-function SM(){return T[S.smsLang]||T.ar}
+function SM(){return own(T,S.smsLang)?T[S.smsLang]:T.ar}
 function sfBodyText(extra,pos){
   return extra+(pos?' '+SM().sfPos+': \u2066'+pos.lat.toFixed(5)+', '+pos.lng.toFixed(5)+'\u2069 https://maps.google.com/?q='+pos.lat.toFixed(5)+','+pos.lng.toFixed(5):'')+(SM().sfAct?' '+SM().sfAct:'');
 }
@@ -1158,7 +1159,7 @@ function bindRad(){if(!$('rdBox'))return;$('rdRadio').onclick=rdRadio;$('rdFlash
 
 function sup(){
   var c=(S.cfg&&S.cfg.support)||{},w=String(c.whatsapp||'').replace(/[^\d]/g,''),m=String(c.email||'');
-  return {wa:(w.length>=8&&w.length<=15)?w:SUP_DEF.whatsapp.replace(/\D/g,''),mail:/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m)?m:SUP_DEF.email};
+  return {wa:(w.length>=8&&w.length<=15)?w:SUP_DEF.whatsapp.replace(/\D/g,''),mail:/^[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(m)?m:SUP_DEF.email};
 }
 
 /* ---------- Problem report (copy / WhatsApp), technical info only ---------- */
