@@ -373,7 +373,7 @@ function build(){
     '<label class="field" for="fSpecies">'+t.species+'<input id="fSpecies" type="text" list="spList" autocomplete="off" maxlength="40"></label><datalist id="spList">'+spOpts+'</datalist>'+'<div class="chips" role="group">'+t.quickSp.map(function(n){return '<button type="button" class="chip" data-sp="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>'+
     '<div class="two"><label class="field" for="fKg">'+t.weight+'<input id="fKg" type="number" inputmode="decimal" min="0" step="0.1"></label>'+
     '<label class="field" for="fDate">'+t.date+'<input id="fDate" type="date" value="'+todayStr()+'"></label></div>'+
-    '<label class="field" for="fPlace">'+t.placeL+'<input id="fPlace" type="text" maxlength="60"></label>'+
+    '<label class="field" for="fPlace">'+t.placeL+'<input id="fPlace" type="text" list="plList" autocomplete="off" maxlength="60"></label><datalist id="plList"></datalist>'+
     '<label class="field" for="fNote">'+t.noteL+'<input id="fNote" type="text" maxlength="120"></label>'+
     '<div class="btns"><button class="btn ghost" id="bLogGps" type="button">'+t.gpsLog+'</button></div><div id="logGpsMsg" aria-live="polite"></div>'+
     '<label class="switch" for="hideSw" style="margin-top:10px"><input id="hideSw" type="checkbox"'+(S.hideLoc?' checked':'')+'><span>'+t.hideLoc+'</span></label>'+
@@ -422,6 +422,7 @@ function build(){
   $('lowSw').onchange=function(){S.low=this.checked;save();document.body.classList.toggle('low',S.low);updateHint()};
   $('alSw').onchange=function(){S.alert=this.checked;save();if(S.alert)beep(true)};
   $('bAdd').onclick=addEntry;
+  paintPlaceList();$('fPlace').addEventListener('focus',paintPlaceList);
   $('bLogGps').onclick=logGps;
   $('hideSw').onchange=function(){S.hideLoc=this.checked;save();renderLog()};
   $('bCompass').onclick=toggleCompass;
@@ -801,6 +802,20 @@ function updateSim(){
   $('simH').textContent=t.simT; $('simP').textContent=t.simTxt(match.length,top); $('simN').textContent=t.simNote;
   card.hidden=false;
 }
+/* Suggestions for the place field: my saved points, places I used before, then the built-in fishing spots and cities */
+function placeSuggestions(){
+  var seen={},out=[];
+  function add(x){x=String(x||'').trim().slice(0,60);if(!x)return;var k=x.toLowerCase();if(seen[k])return;seen[k]=1;out.push(x)}
+  S.pts.slice().reverse().forEach(function(p){add(p.name)});
+  S.log.slice().reverse().forEach(function(e){add(e.place)});
+  CITIES.forEach(function(c,i){add(cityName(i))});
+  return out.slice(0,60);
+}
+function paintPlaceList(){
+  var dl=$('plList');if(!dl)return;
+  while(dl.firstChild)dl.removeChild(dl.firstChild);
+  placeSuggestions().forEach(function(x){var o=document.createElement('option');o.value=x;dl.appendChild(o)});
+}
 function addEntry(){
   var t=L(), sp=$('fSpecies').value.trim(), kgv=$('fKg').value.trim(), dt=$('fDate').value||todayStr(), note=$('fNote').value.trim(), place=$('fPlace').value.trim();
   var box=$('logMsg');
@@ -813,7 +828,7 @@ function addEntry(){
   if(d&&dt===todayStr()&&(Date.now()-d.t<6*3600000)){var il=moonIllum(moonAge(new Date()));
     en.snap={w:d.wind,wd:d.windDir,h:d.wave,p:d.period,il:Math.round(il*100)/100,td:tideClass(il)}}
   S.log.push(en);
-  save();
+  save();paintPlaceList();
   $('fSpecies').value='';$('fKg').value='';$('fNote').value='';$('fPlace').value='';_pos=null;$('logGpsMsg').innerHTML='';
   box.innerHTML='<div class="msg">'+t.added+'</div>';
   renderLog();
