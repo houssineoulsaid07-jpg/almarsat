@@ -391,3 +391,5 @@ body.low .sfsos,body.low .hsos{box-shadow:none}
 
 /* update45 */
 .rdlaw{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 10%,transparent);line-height:1.7;font-size:.9rem}
+
+/* update50 */ #officialCard .mlinks a{color:var(--primary); font-weight:700; direction:ltr; unicode-bidi:isolate; display:inline-block}
